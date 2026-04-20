@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電子學期中考完整學習指南 — MOSFET & 電晶體放大器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#ffffff;
+  --bg-secondary:#f7f5f0;
+  --bg-tertiary:#faf9f5;
+  --text-primary:#2c2c2a;
+  --text-secondary:#5f5e5a;
+  --text-tertiary:#888780;
+  --border-tertiary:rgba(0,0,0,0.08);
+  --border-secondary:rgba(0,0,0,0.15);
+  --border-primary:rgba(0,0,0,0.25);
+  --radius-md:8px;
+  --radius-lg:12px;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+  --font-mono:"SF Mono",Monaco,Consolas,"Courier New",monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg-primary:#1a1a1a;
+    --bg-secondary:#242424;
+    --bg-tertiary:#1e1e1e;
+    --text-primary:#f0f0ee;
+    --text-secondary:#b4b2a9;
+    --text-tertiary:#888780;
+    --border-tertiary:rgba(255,255,255,0.08);
+    --border-secondary:rgba(255,255,255,0.15);
+  }
+}
+body{
+  font-family:var(--font-sans);
+  background:var(--bg-tertiary);
+  color:var(--text-primary);
+  line-height:1.6;
+  padding:0;
+  margin:0;
+}
+.container{max-width:900px;margin:0 auto;padding:1.5rem 1rem}
+.header{text-align:center;padding:1.5rem 0 1rem;border-bottom:0.5px solid var(--border-tertiary);margin-bottom:1.5rem}
+.header h1{font-size:22px;font-weight:500;margin-bottom:.3rem}
+.header p{font-size:13px;color:var(--text-secondary)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;position:sticky;top:0;background:var(--bg-tertiary);padding:10px 0;z-index:10;border-bottom:0.5px solid var(--border-tertiary)}
+.tab{padding:6px 12px;border-radius:var(--radius-md);border:0.5px solid var(--border-secondary);background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;font-family:inherit}
+.tab.active{background:#EEEDFE;color:#3C3489;border-color:#7F77DD}
+.page{display:none}
+.page.active{display:block}
+.card{background:var(--bg-primary);border:0.5px solid var(--border-tertiary);border-radius:var(--radius-lg);padding:1rem 1.1rem;margin-bottom:0.9rem}
+.sec-title{font-size:11px;font-weight:500;color:var(--text-tertiary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.65rem}
+.f-box{background:#F1EFE8;border-radius:var(--radius-md);padding:.55rem .8rem;font-family:var(--font-mono);font-size:13px;margin:.35rem 0;color:#2C2C2A;border-left:3px solid #888780;line-height:1.5}
+.f-box.star{background:#FAEEDA;border-left:3px solid #BA7517;color:#633806}
+.f-box.star::before{content:"⭐ 必背 ";font-weight:500;font-family:var(--font-sans);color:#854F0B}
+.f-box.common{background:#EEEDFE;border-left:3px solid #7F77DD;color:#26215C}
+.f-box.common::before{content:"🔑 常用 ";font-weight:500;font-family:var(--font-sans);color:#3C3489}
+.lbl{font-size:12px;color:var(--text-secondary);font-weight:500;margin-top:.7rem;margin-bottom:.2rem}
+.note{background:#E1F5EE;border-radius:var(--radius-md);padding:.5rem .75rem;font-size:12px;color:#085041;margin:.4rem 0;line-height:1.5}
+.note b{color:#04342C}
+.warn{background:#FAECE7;border-radius:var(--radius-md);padding:.5rem .75rem;font-size:12px;color:#712B13;margin:.4rem 0;line-height:1.5}
+.warn b{color:#4A1B0C}
+.info{background:#E6F1FB;border-radius:var(--radius-md);padding:.5rem .75rem;font-size:12px;color:#0C447C;margin:.4rem 0;line-height:1.5}
+.info b{color:#042C53}
+.step{display:flex;gap:.7rem;margin:.55rem 0;font-size:13.5px;color:var(--text-primary);line-height:1.55}
+.step-num{min-width:22px;height:22px;border-radius:50%;background:#EEEDFE;color:#3C3489;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+.ans{background:#EAF3DE;border-radius:var(--radius-md);padding:.55rem .8rem;font-family:var(--font-mono);font-size:13px;color:#173404;margin:.5rem 0;border-left:3px solid #639922}
+.ex-title{font-size:14.5px;font-weight:500;color:var(--text-primary);margin-bottom:.4rem}
+.given{background:var(--bg-secondary);border-radius:var(--radius-md);padding:.5rem .75rem;font-size:12.5px;color:var(--text-secondary);margin-bottom:.6rem;line-height:1.55}
+.given b{color:var(--text-primary)}
+h2{font-size:18px;font-weight:500;color:var(--text-primary);margin-bottom:.9rem}
+h3{font-size:14.5px;font-weight:500;color:var(--text-primary);margin:.7rem 0 .35rem}
+p{font-size:13px;color:var(--text-secondary);line-height:1.6;margin:.35rem 0}
+.pill{display:inline-block;font-size:10.5px;font-weight:500;padding:1.5px 7px;border-radius:var(--radius-md);margin-right:3px;vertical-align:middle}
+.p-sat{background:#EEEDFE;color:#3C3489}
+.p-tri{background:#E1F5EE;color:#085041}
+.p-pmos{background:#FBEAF0;color:#4B1528}
+.circ-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:.6rem 0}
+.circ{background:var(--bg-secondary);border-radius:var(--radius-md);padding:.65rem .85rem;font-size:12.5px}
+.circ-title{font-weight:500;color:var(--text-primary);margin-bottom:.25rem;font-size:13px}
+.circ-sub{color:var(--text-secondary);font-size:11.5px}
+.region-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin:.6rem 0}
+@media(max-width:500px){.region-grid{grid-template-columns:1fr}}
+.region-card{border-radius:var(--radius-md);padding:.55rem .65rem;font-size:12px;line-height:1.5}
+.region-card .r-n{font-weight:500;margin-bottom:.25rem;font-size:13px}
+.r-s{background:#EEEDFE;color:#26215C}
+.r-s .r-n{color:#3C3489}
+.r-t{background:#E1F5EE;color:#04342C}
+.r-t .r-n{color:#085041}
+.r-c{background:#F1EFE8;color:#2C2C2A}
+.r-c .r-n{color:#444441}
+table{width:100%;font-size:12px;border-collapse:collapse;margin:.5rem 0}
+table th,table td{padding:.4rem .5rem;text-align:left;border-bottom:0.5px solid var(--border-tertiary)}
+table th{color:var(--text-secondary);font-weight:500;background:var(--bg-secondary)}
+.mono{font-family:var(--font-mono);font-size:11.5px}
+.big-formula{background:linear-gradient(to right, #EEEDFE, #E6F1FB);border-radius:var(--radius-md);padding:.75rem 1rem;text-align:center;font-family:var(--font-mono);font-size:14.5px;font-weight:500;margin:.5rem 0;color:#26215C;border:0.5px solid #AFA9EC}
+@media(max-width:500px){.tabs{gap:4px}.tab{padding:5px 9px;font-size:11.5px}}
+.print-note{text-align:center;font-size:11px;color:var(--text-tertiary);margin-top:2rem;padding-top:1rem;border-top:0.5px solid var(--border-tertiary)}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+<h1>📘 電子學期中考學習指南</h1>
+<p>第5章 MOSFET × 第7章 電晶體放大器 — 完整公式、例題、解題SOP</p>
+</div>
+
+<div class="tabs">
+<div class="tab active" onclick="sw(0)">總覽</div>
+<div class="tab" onclick="sw(1)">Ch5 公式</div>
+<div class="tab" onclick="sw(2)">Ch5 例題</div>
+<div class="tab" onclick="sw(3)">Ch7 公式</div>
+<div class="tab" onclick="sw(4)">Ch7 例題</div>
+<div class="tab" onclick="sw(5)">電路分類</div>
+<div class="tab" onclick="sw(6)">解題SOP</div>
+</div>
+
+<!-- PAGE 0: OVERVIEW -->
+<div class="page active">
+<h2>📚 期中考總覽</h2>
+
+<div class="card">
+<div class="sec-title">考試範圍</div>
+<p><b>第5章 MOSFET</b>：金屬氧化物半導體場效應電晶體的結構、I-V 特性、DC 電路分析</p>
+<p><b>第7章 電晶體放大器</b>：MOSFET 和 BJT 作為放大器的原理、小信號模型、三種基本組態、偏壓設計</p>
+</div>
+
+<div class="card">
+<div class="sec-title">符號速查（最常用）</div>
+<table>
+<tr><th>符號</th><th>意義</th><th>單位</th></tr>
+<tr><td class="mono">Vt / Vtn</td><td>NMOS 門檻電壓</td><td>V（正）</td></tr>
+<tr><td class="mono">Vtp</td><td>PMOS 門檻電壓</td><td>V（負）</td></tr>
+<tr><td class="mono">Vov</td><td>過驅動電壓 = VGS − Vt</td><td>V</td></tr>
+<tr><td class="mono">k'n, k'p</td><td>製程跨導參數 = μ·Cox</td><td>A/V²</td></tr>
+<tr><td class="mono">kn, kp</td><td>電晶體跨導參數 = k'·(W/L)</td><td>A/V²</td></tr>
+<tr><td class="mono">W/L</td><td>寬長比（Aspect Ratio）</td><td>無因次</td></tr>
+<tr><td class="mono">ID</td><td>汲極電流（DC）</td><td>mA 或 μA</td></tr>
+<tr><td class="mono">VA</td><td>Early 電壓 = 1/λ</td><td>V</td></tr>
+<tr><td class="mono">gm</td><td>跨導（小信號）</td><td>mA/V</td></tr>
+<tr><td class="mono">ro</td><td>輸出電阻（小信號）</td><td>kΩ</td></tr>
+<tr><td class="mono">rπ</td><td>BJT 輸入電阻</td><td>kΩ</td></tr>
+<tr><td class="mono">re</td><td>BJT 射極電阻</td><td>Ω</td></tr>
+<tr><td class="mono">β</td><td>BJT 電流增益 (hFE)</td><td>無因次</td></tr>
+<tr><td class="mono">α</td><td>= β/(β+1) ≈ 1</td><td>無因次</td></tr>
+<tr><td class="mono">VT</td><td>熱電壓 = 25mV (室溫)</td><td>mV</td></tr>
+<tr><td class="mono">Av</td><td>電壓增益</td><td>V/V</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="sec-title">三大金字塔公式（全考卷用得上）</div>
+<div class="big-formula">ID = ½ · kn · Vov²</div>
+<div class="big-formula">gm = 2·ID / Vov = kn·Vov</div>
+<div class="big-formula">Av(CS) = −gm · RD</div>
+<p style="text-align:center;font-size:12px;margin-top:.5rem">這三條幾乎可以解 70% 的題目！</p>
+</div>
+</div>
+
+<!-- PAGE 1: CH5 FORMULAS -->
+<div class="page">
+<h2>第5章 MOSFET — 所有公式</h2>
+
+<div class="card">
+<div class="sec-title">🔵 NMOS 三個區域（看電壓判斷）</div>
+<div class="region-grid">
+<div class="region-card r-c">
+<div class="r-n">截止 Cutoff</div>
+<div>VGS &lt; Vt</div>
+<div>→ ID = 0</div>
+</div>
+<div class="region-card r-t">
+<div class="r-n">三極 Triode</div>
+<div>VGS &gt; Vt</div>
+<div>VDS &lt; Vov</div>
+</div>
+<div class="region-card r-s">
+<div class="r-n">飽和 Saturation</div>
+<div>VGS &gt; Vt</div>
+<div>VDS ≥ Vov</div>
+</div>
+</div>
+<div class="note">💡 <b>超重要定義：</b>Vov ≡ VGS − Vt（過驅動電壓），記不住就記 V<sub>OV</sub> = V<sub>over</sub>（"超過"的意思）</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🟢 NMOS 電流公式（考試 90% 用這些）</div>
+
+<div class="lbl"><span class="pill p-sat">飽和區</span> — 放大器一律在這區</div>
+<div class="f-box star">ID = ½ · kn · Vov²</div>
+<div class="f-box star">ID = ½ · k'n · (W/L) · (VGS − Vt)²</div>
+<p style="font-size:11.5px;margin-top:.3rem">兩條等價，記一條就好。其中 <span class="mono">kn = k'n × (W/L)</span></p>
+
+<div class="lbl"><span class="pill p-tri">三極管區</span> — 完整公式</div>
+<div class="f-box common">ID = kn · [Vov·VDS − ½·VDS²]</div>
+<div class="f-box">ID = kn · [(VGS − Vt)·VDS − ½·VDS²]</div>
+
+<div class="lbl"><span class="pill p-tri">三極管區 VDS 很小時</span>（MOSFET 當電阻用）</div>
+<div class="f-box common">rDS = 1 / (kn · Vov)</div>
+<div class="f-box">ID ≈ kn · Vov · VDS</div>
+
+<div class="lbl">含通道長度調變（λ ≠ 0，考試少用）</div>
+<div class="f-box">ID = ½ · kn · Vov² · (1 + λ·VDS)</div>
+<div class="f-box">ro = VA / ID = 1/(λ·ID)</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🔴 PMOS 公式（符號相反但形式一樣）</div>
+<div class="warn"><b>PMOS 口訣：</b>所有電壓都要取「絕對值」或寫成「VSG」「VSD」，避免負號混亂</div>
+
+<div class="lbl"><span class="pill p-pmos">PMOS 飽和區</span></div>
+<div class="f-box star">|ID| = ½ · kp · |Vov|²</div>
+<div class="f-box">|ID| = ½ · k'p · (W/L) · (VSG − |Vtp|)²</div>
+
+<div class="lbl">PMOS 判斷條件</div>
+<div class="info">
+<b>開啟：</b>VSG &gt; |Vtp|<br>
+<b>飽和：</b>VSD ≥ |Vov|（或 VDG &gt; |Vtp|）<br>
+<b>三極：</b>VSD &lt; |Vov|
+</div>
+<p style="font-size:11.5px">其中 |Vov| = VSG − |Vtp|</p>
+</div>
+
+<div class="card">
+<div class="sec-title">⚙️ 製程參數（Example 5.1、5.2 用）</div>
+<div class="f-box">Cox = εox / tox</div>
+<div class="f-box">εox = 3.45 × 10⁻¹¹ F/m</div>
+<div class="f-box">k'n = μn · Cox</div>
+<div class="f-box">kn = k'n · (W/L)</div>
+<div class="note">典型值：μn ≈ 450 cm²/V·s（NMOS）、μp ≈ 0.25~0.5 × μn（PMOS）</div>
+</div>
+</div>
+
+<!-- PAGE 2: CH5 EXAMPLES -->
+<div class="page">
+<h2>第5章 例題完整解析</h2>
+
+<div class="card">
+<div class="ex-title">Example 5.1 — 製程參數計算 ⭐</div>
+<div class="given">
+Lmin=0.18μm, tox=4nm, μn=450 cm²/V·s, Vt=0.5V<br>
+(a) 求 Cox 和 k'n<br>
+(b) W/L=1.8/0.18，飽和區 ID=100μA 時的 Vov, VGS, VDSmin<br>
+(c) 作為 1000Ω 電阻（VDS 很小）時的 Vov, VGS
+</div>
+<div class="step"><div class="step-num">1</div><div>(a) Cox = εox/tox = (3.45×10⁻¹¹)/(4×10⁻⁹) = <b>8.63 × 10⁻³ F/m² = 8.63 fF/μm²</b></div></div>
+<div class="step"><div class="step-num">2</div><div>k'n = μn·Cox = 450×10⁻⁴ × 8.63×10⁻³ = <b>388 μA/V²</b></div></div>
+<div class="step"><div class="step-num">3</div><div>(b) 飽和：ID = ½·k'n·(W/L)·Vov²<br>100 = ½ × 388 × (1.8/0.18) × Vov²<br>100 = 1940·Vov² → <b>Vov = 0.23V</b></div></div>
+<div class="step"><div class="step-num">4</div><div>VGS = Vt + Vov = 0.5 + 0.23 = <b>0.73V</b><br>VDSmin = Vov = <b>0.23V</b>（剛進飽和）</div></div>
+<div class="step"><div class="step-num">5</div><div>(c) 當電阻：rDS = 1/(kn·Vov) = 1000Ω<br>kn = k'n·(W/L) = 388×10 = 3880 μA/V² = 3.88 mA/V²<br>Vov = 1/(kn × 1000Ω) = 1/(3.88m × 1k) = <b>0.26V</b></div></div>
+<div class="step"><div class="step-num">6</div><div>VGS = 0.5 + 0.26 = <b>0.76V</b></div></div>
+<div class="ans">(a) Cox=8.63 fF/μm², k'n=388 μA/V²　(b) Vov=0.23V, VGS=0.73V　(c) Vov=0.26V, VGS=0.76V</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 5.2 — 飽和/三極區切換 ⭐⭐</div>
+<div class="given">
+L=0.18μm, W=2μm, Cox=8.6 fF/μm², μn=450, Vtn=0.5V<br>
+(a) 邊緣飽和 ID=100μA 時的 VGS, VDS<br>
+(b) VGS 不變，ID=50μA 時的 VDS
+</div>
+<div class="step"><div class="step-num">1</div><div>先算 kn：<br>k'n = 450×10⁻⁴ × 8.6×10⁻¹⁵ × 10¹² = <b>387 μA/V²</b><br>kn = 387 × (2/0.18) = <b>4.3 mA/V²</b></div></div>
+<div class="step"><div class="step-num">2</div><div>(a) ID = ½·kn·Vov²<br>100μA = ½ × 4300μA/V² × Vov²<br>Vov² = 0.0465 → <b>Vov = 0.22V</b></div></div>
+<div class="step"><div class="step-num">3</div><div>VGS = Vt + Vov = 0.5 + 0.22 = <b>0.72V</b><br>邊緣飽和：VDS = Vov = <b>0.22V</b></div></div>
+<div class="step"><div class="step-num">4</div><div>(b) VGS 不變→ Vov=0.22V 不變，但 ID 變小→ 進入<b>三極區</b></div></div>
+<div class="step"><div class="step-num">5</div><div>代入三極區：50 = 4300 × [0.22·VDS − ½·VDS²]<br>整理：VDS² − 0.44·VDS + 0.0233 = 0<br>解：VDS = 0.06V 或 0.39V（取小值，因飽和邊界在 0.22V）<br><b>VDS = 0.06V</b></div></div>
+<div class="ans">(a) VGS=0.72V, VDS=0.22V　(b) VDS=0.06V</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 5.3 — 電路設計（求 RD, RS）</div>
+<div class="given">
+電路：VDD=+1V, VSS=−1V, 閘極接地<br>
+Vt=0.5V, k'n=400μA/V², L=0.5μm, W=15μm, λ=0<br>
+目標：ID=0.2mA, VD=+0.2V
+</div>
+<div class="step"><div class="step-num">1</div><div>VD=0.2V &gt; VG=0V → VDS &gt; 0，假設<b>飽和區</b></div></div>
+<div class="step"><div class="step-num">2</div><div>RD = (VDD − VD) / ID = (1−0.2)/0.2 = <b>4 kΩ</b></div></div>
+<div class="step"><div class="step-num">3</div><div>求 Vov：ID = ½·k'n·(W/L)·Vov²<br>200 = ½ × 400 × (15/0.5) × Vov²<br>200 = 6000·Vov² → Vov²=0.0333 → <b>Vov = 0.18V</b></div></div>
+<div class="step"><div class="step-num">4</div><div>VGS = 0.5 + 0.18 = 0.68V<br>因 VG=0 → VS = −VGS = <b>−0.68V</b></div></div>
+<div class="step"><div class="step-num">5</div><div>RS = (VS − VSS) / ID = (−0.68 − (−1)) / 0.2 = 0.32/0.2 = <b>1.6 kΩ</b></div></div>
+<div class="ans">RD = 4 kΩ, RS = 1.6 kΩ</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 5.4 — Diode-Connected（閘汲短路）</div>
+<div class="given">
+NMOS 的 D 和 G 接在一起，求 i-v 關係<br>
+（這種接法叫「二極體接線電晶體」）
+</div>
+<div class="step"><div class="step-num">1</div><div>因 VDG=0，而 Vt&gt;0，故 VDS = VGS &gt; VGS−Vt = Vov<br>→ 必在<b>飽和區</b>（永遠成立！）</div></div>
+<div class="step"><div class="step-num">2</div><div>代入飽和公式：<br>ID = ½·kn·(VGS−Vt)²<br>→ i = ½·kn·(v−Vt)²</div></div>
+<div class="ans">i = ½·kn·(v − Vtn)²　（Diode-connected 永遠飽和）</div>
+<div class="note">🔑 <b>考試提醒：</b>D 和 G 短路 = 一定飽和！這是經典考點。</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 5.5 — 三極區設計</div>
+<div class="given">
+VGS=2V（固定）, VDD=2V, Vtn=0.5V, kn=2mA/V²<br>
+目標：VD=0.1V，求 RD 和 rDS
+</div>
+<div class="step"><div class="step-num">1</div><div>Vov = 2−0.5 = 1.5V<br>VDS=0.1V &lt; Vov=1.5V → <b>三極區</b></div></div>
+<div class="step"><div class="step-num">2</div><div>ID = kn·[Vov·VDS − ½·VDS²]<br>= 2 × [1.5×0.1 − ½×0.01]<br>= 2 × [0.15 − 0.005] = <b>0.29 mA</b></div></div>
+<div class="step"><div class="step-num">3</div><div>RD = (VDD−VD)/ID = (2−0.1)/0.29 = <b>6.55 kΩ</b></div></div>
+<div class="step"><div class="step-num">4</div><div>rDS 法一：VDS/ID = 0.1/0.29 ≈ <b>345 Ω</b><br>rDS 法二（公式）：1/(kn·Vov) = 1/(2×1.5) = <b>333 Ω</b></div></div>
+<div class="ans">RD = 6.55 kΩ, rDS ≈ 333~345 Ω</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 5.6 — 分壓偏壓電路 ⭐⭐⭐（超常考）</div>
+<div class="given">
+電路：VDD=10V, RG1=RG2=10MΩ（分壓），RD=6kΩ, RS=6kΩ<br>
+Vtn=1V, kn=1mA/V², λ=0<br>
+求所有節點電壓與電流
+</div>
+<div class="step"><div class="step-num">1</div><div>Gate 分壓：<br>VG = VDD × RG2/(RG1+RG2) = 10 × 10/20 = <b>+5V</b></div></div>
+<div class="step"><div class="step-num">2</div><div>設 ID（mA）→ VS = ID × RS = 6·ID（V）<br>VGS = VG − VS = 5 − 6·ID</div></div>
+<div class="step"><div class="step-num">3</div><div>假設飽和：ID = ½·kn·(VGS−Vt)²<br>ID = ½ × 1 × (5 − 6ID − 1)²<br>2·ID = (4 − 6ID)²<br>展開：36·ID² − 48·ID + 16 = 2·ID<br>→ <b>36·ID² − 50·ID + 16 = 0</b><br>→ <b>18·ID² − 25·ID + 8 = 0</b></div></div>
+<div class="step"><div class="step-num">4</div><div>求根：ID = [25 ± √(625−576)] / 36 = [25 ± 7] / 36<br>→ ID = 0.89mA 或 <b>ID = 0.5mA</b><br>（0.89mA 會讓 VS=5.34V &gt; VG=5V，不合理）</div></div>
+<div class="step"><div class="step-num">5</div><div>VS = 6 × 0.5 = <b>3V</b><br>VGS = 5−3 = <b>2V</b>（Vov=1V）<br>VD = VDD − RD·ID = 10 − 6×0.5 = <b>+7V</b></div></div>
+<div class="step"><div class="step-num">6</div><div>驗證飽和：VDS = 7−3 = 4V, Vov = 1V<br>VDS(4) &gt; Vov(1) ✓ 飽和確認</div></div>
+<div class="ans">VG=5V, VS=3V, VD=7V, ID=0.5mA</div>
+<div class="note">🔑 <b>解題SOP：</b>1️⃣分壓求 VG　2️⃣列 VGS = VG − ID·RS　3️⃣代飽和公式　4️⃣解二次　5️⃣驗證飽和</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 5.7 — PMOS 電路設計 ⭐</div>
+<div class="given">
+PMOS, Vtp=−1V, k'p·(W/L)=1mA/V², λ=0, VDD=+5V（接 Source）<br>
+目標：ID=0.5mA, VD=+3V，再求最大 RD
+</div>
+<div class="step"><div class="step-num">1</div><div>PMOS 飽和：ID = ½·kp·|Vov|²<br>0.5 = ½ × 1 × |Vov|² → <b>|Vov| = 1V</b></div></div>
+<div class="step"><div class="step-num">2</div><div>|VSG| = |Vtp| + |Vov| = 1+1 = <b>2V</b><br>VS=+5V → VG = 5−2 = <b>+3V</b><br>（選 RG1=2MΩ, RG2=3MΩ 得 VG=3V）</div></div>
+<div class="step"><div class="step-num">3</div><div>RD = VD/ID = 3V/0.5mA = <b>6 kΩ</b></div></div>
+<div class="step"><div class="step-num">4</div><div>最大 RD（還維持飽和）：<br>PMOS 飽和條件：VD 不能高過 VG + |Vtp| = 3+1 = 4V<br>RD_max = 4/0.5 = <b>8 kΩ</b></div></div>
+<div class="ans">RD = 6 kΩ, RD_max = 8 kΩ</div>
+<div class="warn">⚠️ <b>PMOS 易錯：</b>Source 在上（+VDD），Drain 在下。電流從 S 流向 D。</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 5.8 — CMOS 對稱電路</div>
+<div class="given">
+NMOS &amp; PMOS 匹配，kn'(Wn/Ln)=kp'(Wp/Lp)=1mA/V², Vtn=−Vtp=1V, λ=0<br>
+電源 ±2.5V，RL=10kΩ 接於輸出 Vo<br>
+求 Vi=0, +2.5V, −2.5V 時的 IDN, IDP, Vo
+</div>
+<div class="step"><div class="step-num">1</div><div><b>Vi=0：</b>對稱→ Vo=0<br>兩 MOS 都 |VGS|=2.5V，Vov=1.5V，VDG=0 → 飽和<br>ID = ½×1×1.5² = <b>1.125 mA</b>（兩者相同）</div></div>
+<div class="step"><div class="step-num">2</div><div><b>Vi=+2.5V：</b>QP 的 VSG=0 → 截止 (IDP=0)<br>QN 的 VGS=5V，大 Vov → 但 VDS 小，在三極區</div></div>
+<div class="step"><div class="step-num">3</div><div>三極公式（簡化）：IDN ≈ kn·(VGS−Vt)·VDS<br>IDN = 1·[2.5−(−2.5)−1]·[Vo−(−2.5)] = 4·(Vo+2.5)<br>又 IDN = (0−Vo)/10<br>解聯立：<b>IDN = 0.244mA, Vo = −2.44V</b></div></div>
+<div class="step"><div class="step-num">4</div><div><b>Vi=−2.5V：</b>對稱情況 → QN 截止，QP 三極<br><b>IDP=0.244mA, Vo=+2.44V</b></div></div>
+<div class="ans">Vi=0: Vo=0V, ID=1.125mA<br>Vi=+2.5V: IDN=0.244mA, Vo=−2.44V<br>Vi=−2.5V: IDP=0.244mA, Vo=+2.44V</div>
+</div>
+</div>
+
+<!-- PAGE 3: CH7 FORMULAS -->
+<div class="page">
+<h2>第7章 電晶體放大器 — 所有公式</h2>
+
+<div class="card">
+<div class="sec-title">🟣 MOSFET 小信號參數</div>
+<div class="lbl">跨導 gm（三個等價公式）</div>
+<div class="f-box star">gm = kn · Vov</div>
+<div class="f-box star">gm = 2·ID / Vov</div>
+<div class="f-box">gm = √(2·kn·ID)</div>
+<div class="note">💡 <b>用哪個？</b>題目給 Vov 就用第2個，給 W/L,k'n 就用第1個</div>
+
+<div class="lbl">輸出電阻 ro（λ≠0 時才要）</div>
+<div class="f-box common">ro = VA / ID = 1/(λ·ID)</div>
+<div class="warn">λ=0 → 當作 ro = ∞（開路），直接忽略即可！</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🟠 BJT 小信號參數</div>
+<div class="lbl">跨導 gm</div>
+<div class="f-box star">gm = IC / VT　（VT = 25mV）</div>
+
+<div class="lbl">輸入電阻 rπ（hybrid-π 模型）</div>
+<div class="f-box common">rπ = β / gm = β·VT / IC</div>
+
+<div class="lbl">射極電阻 re（T 模型）</div>
+<div class="f-box common">re = VT / IE = α/gm</div>
+
+<div class="lbl">輸出電阻 ro</div>
+<div class="f-box">ro = VA / IC</div>
+
+<div class="lbl">rπ 和 re 的關係</div>
+<div class="f-box">rπ = (β+1)·re</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🎯 三種組態電壓增益（記這張就夠）</div>
+<table>
+<tr><th>組態</th><th>電壓增益 Av</th><th>Rin</th><th>Ro</th><th>相位</th></tr>
+<tr><td><b>CS</b>（共源）</td><td class="mono">−gm·RD</td><td>∞</td><td>RD</td><td>反相</td></tr>
+<tr><td><b>CE</b>（共射）</td><td class="mono">−gm·RC</td><td>rπ</td><td>RC</td><td>反相</td></tr>
+<tr><td><b>CG</b>（共閘）</td><td class="mono">+gm·RD</td><td>1/gm</td><td>RD</td><td>同相</td></tr>
+<tr><td><b>CB</b>（共基）</td><td class="mono">+gm·RC</td><td>re</td><td>RC</td><td>同相</td></tr>
+<tr><td><b>CD</b>（源隨器）</td><td class="mono">gm·RL/(1+gm·RL)</td><td>∞</td><td>1/gm</td><td>同相</td></tr>
+<tr><td><b>CC</b>（射隨器）</td><td class="mono">≈ 1（&lt;1）</td><td>(β+1)(re+RL)</td><td>re</td><td>同相</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="sec-title">📏 含源極/射極電阻的放大器</div>
+<div class="lbl">CS with Rs（源極退化）</div>
+<div class="f-box common">Av = −gm·RD / (1 + gm·Rs)</div>
+<div class="f-box">Av = −RD / (1/gm + Rs)</div>
+
+<div class="lbl">CE with Re（射極退化）</div>
+<div class="f-box common">Av = −α·RC / (re + Re) ≈ −RC/(re+Re)</div>
+<div class="f-box">Rin = (β+1)·(re + Re)</div>
+
+<div class="note">💡 <b>神級口訣：</b>Av = − (汲/集極總電阻) ÷ (源/射極總電阻)</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🔗 完整增益與電阻</div>
+<div class="lbl">含源阻 Rsig 的整體增益</div>
+<div class="f-box">Gv = Rin/(Rin+Rsig) × Avo × RL/(RL+Ro)</div>
+
+<div class="lbl">BJT CE 的整體增益</div>
+<div class="f-box">Gv = −β·(RC∥RL) / [Rsig + (β+1)(re+Re)]</div>
+
+<div class="lbl">含 ro 的 CS 增益</div>
+<div class="f-box">Av = −gm·(RD ∥ ro ∥ RL)</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🔁 大信號 / DC 偏壓公式（做題一定先做）</div>
+<div class="f-box star">飽和區：ID = ½·kn·Vov²</div>
+<div class="f-box star">BJT 主動區：IC = IS·e^(VBE/VT)</div>
+<div class="f-box">IC = β·IB, IE = IC/α = (β+1)·IB</div>
+<div class="f-box">VCE = VCC − IC·RC − IE·RE</div>
+<div class="f-box">VDS = VDD − ID·RD − ID·RS</div>
+</div>
+</div>
+
+<!-- PAGE 4: CH7 EXAMPLES -->
+<div class="page">
+<h2>第7章 例題完整解析</h2>
+
+<div class="card">
+<div class="ex-title">Example 7.1 — CS 放大器 ⭐⭐⭐</div>
+<div class="given">
+Vt=0.4V, k'n=0.4mA/V², W/L=10, λ=0<br>
+VDD=1.8V, RD=17.5kΩ, VGS=0.6V<br>
+求 Vov, ID, VDS, Av，及最大信號擺幅
+</div>
+<div class="step"><div class="step-num">1</div><div>Vov = VGS − Vt = 0.6 − 0.4 = <b>0.2V</b></div></div>
+<div class="step"><div class="step-num">2</div><div>ID = ½·k'n·(W/L)·Vov² = ½ × 0.4 × 10 × 0.04 = <b>0.08 mA</b></div></div>
+<div class="step"><div class="step-num">3</div><div>VDS = VDD − RD·ID = 1.8 − 17.5×0.08 = <b>0.4V</b><br>VDS(0.4) &gt; Vov(0.2) ✓ 飽和</div></div>
+<div class="step"><div class="step-num">4</div><div>gm = kn·Vov = (0.4×10) × 0.2 = <b>0.8 mA/V</b><br>Av = −gm·RD = −0.8 × 17.5 = <b>−14 V/V</b></div></div>
+<div class="step"><div class="step-num">5</div><div>最大對稱擺幅：VDS−Vov = 0.4−0.2 = <b>0.2V</b><br>最大輸入 v̂i = 0.2/14 ≈ <b>14.3 mV</b></div></div>
+<div class="ans">Vov=0.2V, ID=0.08mA, VDS=0.4V, Av=−14V/V, v̂i≈14.3mV</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.2 — BJT CE 放大器 ⭐⭐</div>
+<div class="given">
+IS=10⁻¹⁵A, RC=6.8kΩ, VCC=10V<br>
+(a) VCE=3.2V 時的 VBE 和 IC<br>
+(b) 5mV 輸入對應的輸出振幅
+</div>
+<div class="step"><div class="step-num">1</div><div>(a) IC = (VCC−VCE)/RC = (10−3.2)/6.8 = <b>1 mA</b></div></div>
+<div class="step"><div class="step-num">2</div><div>VBE = VT·ln(IC/IS) = 0.025·ln(10⁻³/10⁻¹⁵)<br>= 0.025·ln(10¹²) = 0.025 × 27.63 = <b>0.691 V</b></div></div>
+<div class="step"><div class="step-num">3</div><div>(b) gm = IC/VT = 1/0.025 = <b>40 mA/V</b><br>Av = −gm·RC = −40 × 6.8 = <b>−272 V/V</b></div></div>
+<div class="step"><div class="step-num">4</div><div>輸入 5mV → 輸出振幅 = 5 × 272 = <b>1.36V</b></div></div>
+<div class="ans">VBE≈0.691V, IC=1mA, Av=−272V/V, V̂o=1.36V</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.3 — 含回授 RG 的 CS 放大器 ⭐⭐</div>
+<div class="given">
+Vt=1.5V, kn=0.25mA/V², VA=50V<br>
+VDD=15V, RD=10kΩ, RG=10MΩ（D-G 回授）, RL=10kΩ<br>
+求 Av 和 Rin
+</div>
+<div class="step"><div class="step-num">1</div><div><b>DC 分析：</b>IG=0 → VGS=VDS=VDD−RD·ID<br>聯立飽和公式：15−10·ID = 1.5 + √(2·ID/kn)<br>解得 <b>ID=1.06mA, VGS=VDS=4.4V</b></div></div>
+<div class="step"><div class="step-num">2</div><div>Vov = 4.4−1.5 = <b>2.9V</b></div></div>
+<div class="step"><div class="step-num">3</div><div>gm = kn·Vov = 0.25×2.9 = <b>0.725 mA/V</b><br>ro = VA/ID = 50/1.06 = <b>47.2 kΩ</b></div></div>
+<div class="step"><div class="step-num">4</div><div>R'L = ro ∥ RD ∥ RL = 47.2∥10∥10 ≈ <b>4.52 kΩ</b></div></div>
+<div class="step"><div class="step-num">5</div><div>Av ≈ −gm·R'L = −0.725 × 4.52 = <b>−3.3 V/V</b></div></div>
+<div class="step"><div class="step-num">6</div><div>Rin = RG/(1 + gm·R'L) = 10M/(1+3.3) = <b>2.33 MΩ</b></div></div>
+<div class="ans">Av=−3.3V/V, Rin=2.33MΩ</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.4 — CG 共閘極放大器</div>
+<div class="given">
+MOSFET 以定電流源 I 偏壓，輸入訊號由電容接到 source<br>
+求 Rin 和 Av
+</div>
+<div class="step"><div class="step-num">1</div><div>用 T 模型：閘極接地，source 看入電阻 = <b>1/gm</b></div></div>
+<div class="step"><div class="step-num">2</div><div>Rin = <b>1/gm</b>（很小！）</div></div>
+<div class="step"><div class="step-num">3</div><div>Av = vo/vi = gm·RD·vi / vi = <b>+gm·RD</b>（同相！）</div></div>
+<div class="ans">Rin=1/gm, Av=+gm·RD</div>
+<div class="note">🔑 <b>記憶法：</b>CG 和 CS 增益<b>大小相同，只差正負號</b></div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.5 — BJT CE 完整分析 ⭐⭐⭐</div>
+<div class="given">
+β=100, 忽略 Early 效應<br>
+VBB=3V（基極偏壓），RBB=100kΩ（基極電阻），VCC=10V, RC=3kΩ<br>
+VBE=0.7V，輸入 vi 串聯 RBB 接到 base<br>
+求 Av = vo/vi
+</div>
+<div class="step"><div class="step-num">1</div><div><b>DC：</b>IB = (VBB−VBE)/RBB = (3−0.7)/100 = <b>0.023 mA</b></div></div>
+<div class="step"><div class="step-num">2</div><div>IC = β·IB = 100×0.023 = <b>2.3 mA</b><br>VC = VCC − IC·RC = 10 − 2.3×3 = <b>+3.1V</b> ✓ 主動區</div></div>
+<div class="step"><div class="step-num">3</div><div><b>小信號：</b><br>gm = IC/VT = 2.3/0.025 = <b>92 mA/V</b><br>rπ = β/gm = 100/92 = <b>1.09 kΩ</b></div></div>
+<div class="step"><div class="step-num">4</div><div>vπ/vi = rπ/(RBB+rπ) = 1.09/(100+1.09) = 0.0108</div></div>
+<div class="step"><div class="step-num">5</div><div>vo = −gm·vπ·RC = −92 × 0.0108·vi × 3<br>Av = vo/vi = <b>−2.98 V/V ≈ −3 V/V</b></div></div>
+<div class="ans">Av ≈ −3 V/V（因為基極大電阻把訊號分壓掉了）</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.7 — BJT CB 共基極（pnp）⭐⭐</div>
+<div class="given">
+pnp BJT, β=100, 忽略 Early<br>
+電容耦合訊號到射極 E，RE=10kΩ（接+10V）, RC=5kΩ（接−10V）<br>
+VBE=0.7V（pnp 的 |VBE|=0.7V）<br>
+求 Av
+</div>
+<div class="step"><div class="step-num">1</div><div><b>DC：</b>IE = (10−0.7)/10 = <b>0.93 mA</b><br>IC = α·IE = 0.99×0.93 ≈ <b>0.92 mA</b><br>VC = −10 + IC·RC = −10 + 0.92×5 = <b>−5.4V</b> ✓ 主動</div></div>
+<div class="step"><div class="step-num">2</div><div><b>小信號：</b>gm = 0.92/0.025 = <b>36.8 mA/V</b><br>re = VT/IE = 0.025/0.93 = <b>27 Ω</b><br>α = 0.99</div></div>
+<div class="step"><div class="step-num">3</div><div>CB：Av = α·RC / re = 0.99 × 5000/27 = <b>+183 V/V</b><br>（正號 → 同相！）</div></div>
+<div class="ans">Av = +183 V/V（同相放大）</div>
+<div class="warn">⚠️ CB 增益<b>正號</b>，但 Rin=re 非常小（27Ω），實際應用受限</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.8 — CE 整體增益 Gv ⭐⭐</div>
+<div class="given">
+β=100, IC=1mA, RC=5kΩ<br>
+Rsig=5kΩ, RL=5kΩ<br>
+求 Rin, Ro, Avo, Av, Gv
+</div>
+<div class="step"><div class="step-num">1</div><div>gm = 1/0.025 = <b>40 mA/V</b><br>rπ = 100/40 = <b>2.5 kΩ</b></div></div>
+<div class="step"><div class="step-num">2</div><div>Rin = rπ = <b>2.5 kΩ</b><br>Ro = RC = <b>5 kΩ</b></div></div>
+<div class="step"><div class="step-num">3</div><div>Avo = −gm·RC = −40×5 = <b>−200 V/V</b>（空載增益）</div></div>
+<div class="step"><div class="step-num">4</div><div>Av = −gm·(RC∥RL) = −40×(5∥5) = −40×2.5 = <b>−100 V/V</b></div></div>
+<div class="step"><div class="step-num">5</div><div>Gv = Rin/(Rin+Rsig) × Av<br>= 2.5/(2.5+5) × (−100)<br>= 0.333 × (−100) = <b>−33.3 V/V</b></div></div>
+<div class="ans">Rin=2.5kΩ, Ro=5kΩ, Avo=−200, Av=−100, Gv=−33.3 V/V</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.9 — CE + Re（射極退化）⭐</div>
+<div class="given">
+承上題：β=100, IC=1mA, RC=5kΩ, Rsig=5kΩ, RL=5kΩ<br>
+加 Re 使 Rin = 4·Rsig = 20kΩ，求新的增益
+</div>
+<div class="step"><div class="step-num">1</div><div>Rin = (β+1)·(re+Re) = 20kΩ<br>re+Re = 20k/101 ≈ <b>200 Ω</b><br>re = 25 Ω → <b>Re = 175 Ω</b></div></div>
+<div class="step"><div class="step-num">2</div><div>Avo = −α·RC/(re+Re) = −0.99·5000/200 = <b>−25 V/V</b><br>（比原本的 −200 少了 8 倍！）</div></div>
+<div class="step"><div class="step-num">3</div><div>Ro = RC = <b>5kΩ</b>（不變）<br>Av = −25 × RL/(RL+Ro) = −25 × 5/(5+5) = <b>−12.5 V/V</b></div></div>
+<div class="step"><div class="step-num">4</div><div>Gv = Rin/(Rin+Rsig) × Av<br>= 20/25 × (−12.5) = <b>−10 V/V</b></div></div>
+<div class="ans">Avo=−25, Ro=5kΩ, Av=−12.5, Gv=−10 V/V</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.10 — Emitter Follower（射隨器）⭐</div>
+<div class="given">
+設計射隨器：Rsig=100kΩ, RL=1kΩ<br>
+要求 Ro=10Ω<br>
+求 IE, 最小 β, 最大 vsig（使 vπ≤5mV）
+</div>
+<div class="step"><div class="step-num">1</div><div>Ro = re ≈ 10Ω（射隨器 Ro 最小情況）<br>re = VT/IE = 10 → <b>IE = 25/10 = 2.5 mA</b></div></div>
+<div class="step"><div class="step-num">2</div><div>Rin = (β+1)(re+RL) ≈ 100kΩ（配 Rsig）<br>(β+1)(0.01+1) = 100 → <b>β ≥ 98</b></div></div>
+<div class="step"><div class="step-num">3</div><div>假設 β=100：<br>Gv = (β+1)RL / [Rsig + (β+1)(re+RL)]<br>= 101·1 / [100 + 101·1.01] = 101/202 ≈ <b>0.5 V/V</b></div></div>
+<div class="step"><div class="step-num">4</div><div>若 vπ=5mV：vsig_max = 5mV × Rsig/rπ 換算 ≈ <b>1V</b></div></div>
+<div class="ans">IE=2.5mA, β_min=98, Gv≈0.5, vsig_max≈1V</div>
+<div class="note">🔑 射隨器的 Av&lt;1 但 <b>電流增益 = β+1</b>，常用作 buffer</div>
+</div>
+
+<div class="card">
+<div class="ex-title">Example 7.11 — 經典 MOSFET 偏壓 ⭐⭐</div>
+<div class="given">
+Fig 7.50(c) 電路，VDD=15V, Vt=1V, k'n·W/L=1mA/V², λ=0<br>
+目標 ID=0.5mA<br>
+規則：RD, transistor, RS 各分配 1/3 × VDD
+</div>
+<div class="step"><div class="step-num">1</div><div>VD = +10V, VS = +5V（各 1/3）<br>RD = (VDD−VD)/ID = 5/0.5 = <b>10 kΩ</b><br>RS = VS/ID = 5/0.5 = <b>10 kΩ</b></div></div>
+<div class="step"><div class="step-num">2</div><div>求 Vov：0.5 = ½·1·Vov² → Vov = <b>1V</b><br>VGS = 1+1 = <b>2V</b></div></div>
+<div class="step"><div class="step-num">3</div><div>VG = VGS + VS = 2+5 = <b>7V</b><br>分壓：選 RG1=8MΩ, RG2=7MΩ → VG=15×7/15=7V ✓</div></div>
+<div class="step"><div class="step-num">4</div><div>若 Vt 變 1.5V，重解：<br>ID = ½·1·(VGS−1.5)², VGS = VG−ID·RS = 7−10·ID<br>ID = ½(5.5−10ID)² → 解二次得 ID ≈ <b>0.455mA</b><br>變化率 = (0.455−0.5)/0.5 = <b>−9%</b>（小變化，設計成功）</div></div>
+<div class="ans">RD=RS=10kΩ, RG1=8MΩ, RG2=7MΩ</div>
+</div>
+</div>
+
+<!-- PAGE 5: CIRCUIT TYPES -->
+<div class="page">
+<h2>🗺️ 電路類型大分類（看圖辨識）</h2>
+
+<div class="card">
+<div class="sec-title">📌 DC 電路（第5章）— 依「閘極連接方式」分類</div>
+
+<div class="circ-grid">
+<div class="circ">
+<div class="circ-title">① 分壓偏壓 (Voltage Divider)</div>
+<div class="circ-sub">VG 由 RG1, RG2 分壓產生<br>搭配 RS 提供穩定偏壓<br><b>例：Ex 5.6, 7.11</b></div>
+</div>
+<div class="circ">
+<div class="circ-title">② 閘極接地 (Grounded Gate)</div>
+<div class="circ-sub">VG=0，靠 VSS 在 source 提供偏壓<br>RS 連到 −VSS<br><b>例：Ex 5.3</b></div>
+</div>
+<div class="circ">
+<div class="circ-title">③ D-G 回授 (Drain-Gate Feedback)</div>
+<div class="circ-sub">RG 從 D 接到 G，IG=0 → VG=VD<br>→ VGS=VDS（必飽和）<br><b>例：Ex 5.4, 7.3</b></div>
+</div>
+<div class="circ">
+<div class="circ-title">④ Diode-Connected</div>
+<div class="circ-sub">D 和 G 直接短路<br>永遠在飽和區！<br><b>例：Ex 5.4</b></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🎵 放大器電路（第7章）— 依「接地端」分類</div>
+
+<h3>MOSFET 三組態</h3>
+<div class="circ-grid">
+<div class="circ">
+<div class="circ-title">CS 共源極</div>
+<div class="circ-sub">Source 接地<br>輸入 G，輸出 D<br><b>Av=−gm·RD</b><br>反相，增益大</div>
+</div>
+<div class="circ">
+<div class="circ-title">CG 共閘極</div>
+<div class="circ-sub">Gate 接地<br>輸入 S，輸出 D<br><b>Av=+gm·RD</b><br>Rin=1/gm 很小</div>
+</div>
+<div class="circ">
+<div class="circ-title">CD 共汲極（源隨器）</div>
+<div class="circ-sub">Drain 接 VDD<br>輸入 G，輸出 S<br><b>Av≈1</b>，當 buffer</div>
+</div>
+</div>
+
+<h3>BJT 三組態</h3>
+<div class="circ-grid">
+<div class="circ">
+<div class="circ-title">CE 共射極</div>
+<div class="circ-sub">Emitter 接地<br>輸入 B，輸出 C<br><b>Av=−gm·RC</b><br>反相，Rin=rπ</div>
+</div>
+<div class="circ">
+<div class="circ-title">CB 共基極</div>
+<div class="circ-sub">Base 接地<br>輸入 E，輸出 C<br><b>Av=+gm·RC</b><br>Rin=re 很小</div>
+</div>
+<div class="circ">
+<div class="circ-title">CC 共集極（射隨器）</div>
+<div class="circ-sub">Collector 接 VCC<br>輸入 B，輸出 E<br><b>Av≈1</b>，當 buffer</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🔑 看圖快速判斷組態</div>
+<div class="info">
+<b>三步口訣：</b><br>
+1️⃣ 找「AC 接地」的腳（DC 電源當短路）<br>
+2️⃣ 那隻腳名就是組態名<br>
+3️⃣ 輸入輸出是剩下兩隻腳
+</div>
+<p><b>舉例：</b>Source 透過大電容接地（AC 短路）＋ Gate 接輸入 → CS 共源極</p>
+</div>
+
+<div class="card">
+<div class="sec-title">📦 含退化電阻的變形</div>
+<table>
+<tr><th>原型</th><th>加什麼</th><th>效果</th></tr>
+<tr><td>CS</td><td>source 加 Rs</td><td>Rin 不變（∞），Av 減為 1/(1+gm·Rs)</td></tr>
+<tr><td>CE</td><td>emitter 加 Re</td><td>Rin 變大 (β+1)(re+Re)，Av 減小</td></tr>
+</table>
+<div class="note">💡 <b>通用公式：</b>Av = −(總漏/集極電阻) / (總源/射極電阻)</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🧲 電容耦合 (Coupling Capacitor)</div>
+<p>題目常見 Cc1（輸入端）和 Cc2（輸出端）：</p>
+<div class="note">
+<b>DC 分析：</b>電容視為<b>開路</b>（隔絕直流）<br>
+<b>AC 分析：</b>電容視為<b>短路</b>（所有耦合電容都當作 0 歐姆導線）
+</div>
+</div>
+</div>
+
+<!-- PAGE 6: SOP -->
+<div class="page">
+<h2>🎯 解題 SOP（萬用流程）</h2>
+
+<div class="card">
+<div class="sec-title">A. 第5章 DC 分析 SOP</div>
+<div class="step"><div class="step-num">1</div><div>認出電路類型（分壓？D-G回授？對稱？）</div></div>
+<div class="step"><div class="step-num">2</div><div>用 KVL 寫出 VG, VS, 及 VGS 關係</div></div>
+<div class="step"><div class="step-num">3</div><div><b>假設飽和區</b>，代入 ID = ½·kn·Vov²</div></div>
+<div class="step"><div class="step-num">4</div><div>解二次方程（取物理合理的根）</div></div>
+<div class="step"><div class="step-num">5</div><div><b>驗證：</b>VDS ≥ Vov ?　若否，改用三極區公式重解</div></div>
+<div class="step"><div class="step-num">6</div><div>算出 VS, VD, VG 所有電壓</div></div>
+</div>
+
+<div class="card">
+<div class="sec-title">B. 第7章 放大器 SOP（五步法）</div>
+<div class="step"><div class="step-num">1</div><div><b>DC 分析：</b>把電容當開路，電流源當開路；算 ID/IC, VGS/VBE, VDS/VCE，<b>確認在飽和/主動區</b></div></div>
+<div class="step"><div class="step-num">2</div><div><b>算小信號參數：</b>gm, ro, rπ, re<br>（一律用 DC 的 ID/IC 值代入）</div></div>
+<div class="step"><div class="step-num">3</div><div><b>畫小信號等效電路：</b><br>• DC 電壓源 → 短路到地<br>• DC 電流源 → 開路<br>• 大電容 → 短路</div></div>
+<div class="step"><div class="step-num">4</div><div><b>辨識組態：</b>看哪一腳接地（AC 意義上）</div></div>
+<div class="step"><div class="step-num">5</div><div><b>套公式：</b>從表格查 Av, Rin, Ro<br>若題目有特殊電阻（Rs, Re），用通用公式<br>Av = −(total R at D/C) / (total R at S/E)</div></div>
+</div>
+
+<div class="card">
+<div class="sec-title">⚠️ 超常見陷阱</div>
+<div class="warn"><b>陷阱1：忘記驗證飽和</b><br>假設飽和→解出→沒驗證 VDS ≥ Vov → 答案錯</div>
+<div class="warn"><b>陷阱2：PMOS 符號錯誤</b><br>Vtp 是負值！用 |Vov| = VSG − |Vtp|，所有量都取絕對值</div>
+<div class="warn"><b>陷阱3：二次方程解錯根</b><br>取物理合理的：VS 不可 &gt; VG（NMOS）；ID 不可為負</div>
+<div class="warn"><b>陷阱4：單位混亂</b><br>gm 用 mA/V，R 用 kΩ，乘積 Av 就無單位<br>gm(mA/V) × R(kΩ) = Av(V/V) ✓</div>
+<div class="warn"><b>陷阱5：BJT 忘了分壓</b><br>Av = −gm·RC 是<b>電晶體內部</b>的增益<br>整體 Gv 要乘 rπ/(rπ+Rsig) 分壓</div>
+<div class="warn"><b>陷阱6：DC 和 AC 混淆</b><br>DC 分析<b>不看</b>耦合電容（當開路）<br>AC 分析<b>要</b>把電容當短路</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🎁 考前金句（背起來就送分）</div>
+<div class="f-box star">Vov = VGS − Vt</div>
+<div class="f-box star">飽和：ID = ½·kn·Vov²</div>
+<div class="f-box star">飽和條件：VDS ≥ Vov</div>
+<div class="f-box star">gm = 2·ID/Vov = kn·Vov</div>
+<div class="f-box star">ro = VA/ID</div>
+<div class="f-box star">CS: Av = −gm·RD</div>
+<div class="f-box star">BJT gm = IC/25mV</div>
+<div class="f-box star">rπ = β/gm</div>
+<div class="f-box star">re = VT/IE = α/gm</div>
+<div class="f-box star">CE: Av = −gm·RC</div>
+<div class="f-box star">CE Rin = rπ</div>
+<div class="f-box star">含 Re: Rin = (β+1)(re+Re)</div>
+<div class="f-box star">通用: Av = −(R at D/C) / (R at S/E)</div>
+</div>
+
+<div class="card">
+<div class="sec-title">🏆 最後提醒</div>
+<div class="note"><b>快速驗答檢查：</b><br>
+• Av 的符號對嗎？（CS/CE 反相，CG/CB/CC/CD 同相）<br>
+• 單位對嗎？（V/V 無單位，gm 是 mA/V）<br>
+• 數量級合理嗎？（CE 增益通常 −100 以上，射隨器 ≈1）<br>
+• 有沒有忘記驗證飽和/主動？
+</div>
+</div>
+</div>
+
+<div class="print-note">📘 電子學期中考學習指南 · 第5章 MOSFET + 第7章 電晶體放大器 · 加油！💪</div>
+
+</div>
+<script>
+function sw(n){
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+</script>
+</body>
+</html>
